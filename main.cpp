@@ -1,53 +1,68 @@
 #include <iostream>
 #include "include/dao/SocioDAOImpl.h"
 #include "include/dao/PagoDAOImpl.h"
+#include "include/dao/FacturaDAOImpl.h"
 #include "include/dao/RutinaDAOImpl.h"
-#include "include/dao/EjercicioDAOImpl.h"
 #include "include/dao/SeguimientoDAOImpl.h"
+#include "include/dao/ActividadDAOImpl.h"
+#include "include/dao/InscripcionActividadDAOImpl.h"
+#include "include/dao/ProveedorDAOImpl.h"
+#include "include/dao/ProductoDAOImpl.h"
 using namespace std;
-
-// ==================== PROGRAMA PRINCIPAL ====================
-// Toda la lógica de base de datos pasa por los DAOs.
-// El main solo se ocupa del menú e interacción con el usuario.
 
 int main() {
 
-    SocioDAOImpl       socioDao;
-    PagoDAOImpl        pagoDao;
-    RutinaDAOImpl      rutinaDao;
-    EjercicioDAOImpl   ejercicioDao;
-    SeguimientoDAOImpl seguimientoDao;
+    SocioDAOImpl               socioDao;
+    PagoDAOImpl                pagoDao;
+    FacturaDAOImpl             facturaDao;
+    RutinaDAOImpl              rutinaDao;
+    SeguimientoDAOImpl         seguimientoDao;
+    ActividadDAOImpl           actividadDao;
+    InscripcionActividadDAOImpl inscripcionDao;
+    ProveedorDAOImpl           proveedorDao;
+    ProductoDAOImpl            productoDao;
 
-    // Crear todas las tablas al iniciar (si no existen)
+    // Crear todas las tablas al iniciar
     socioDao.crearTabla();
     pagoDao.crearTabla();
+    facturaDao.crearTabla();
     rutinaDao.crearTabla();
-    ejercicioDao.crearTabla();
     seguimientoDao.crearTabla();
+    actividadDao.crearTabla();
+    inscripcionDao.crearTabla();
+    proveedorDao.crearTabla();
+    productoDao.crearTabla();
 
     int opcion;
-
     do {
         cout << "\n===== SISTEMA DE GIMNASIO =====";
         cout << "\n--- SOCIOS ---";
         cout << "\n 1. Agregar socio";
-        cout << "\n 2. Ver socios";
+        cout << "\n 2. Ver todos los socios";
         cout << "\n 3. Buscar socio por ID";
         cout << "\n 4. Eliminar socio";
-        cout << "\n--- PAGOS ---";
+        cout << "\n--- PAGOS Y FACTURAS ---";
         cout << "\n 5. Registrar pago";
         cout << "\n 6. Ver pagos de un socio";
-        cout << "\n 7. Ver pagos por estado";
+        cout << "\n 7. Generar factura para un pago";
+        cout << "\n 8. Buscar factura por numero";
         cout << "\n--- RUTINAS ---";
-        cout << "\n 8. Crear rutina";
-        cout << "\n 9. Ver todas las rutinas";
-        cout << "\n10. Agregar ejercicio a rutina";
-        cout << "\n11. Ver ejercicios de una rutina";
-        cout << "\n12. Asignar rutina a socio";
+        cout << "\n 9. Crear rutina";
+        cout << "\n10. Ver todas las rutinas";
+        cout << "\n11. Asignar rutina a socio";
         cout << "\n--- SEGUIMIENTO ---";
-        cout << "\n13. Registrar medicion";
-        cout << "\n14. Ver historial de un socio";
-        cout << "\n15. Ver ultima medicion de un socio";
+        cout << "\n12. Registrar medicion";
+        cout << "\n13. Ver historial de un socio";
+        cout << "\n--- ACTIVIDADES ---";
+        cout << "\n14. Ver actividades disponibles";
+        cout << "\n15. Inscribir socio en actividad";
+        cout << "\n16. Ver actividades de un socio";
+        cout << "\n--- PRODUCTOS Y PROVEEDORES ---";
+        cout << "\n17. Agregar proveedor";
+        cout << "\n18. Agregar producto";
+        cout << "\n19. Ver todos los productos";
+        cout << "\n20. Ver productos con bajo stock";
+        cout << "\n21. Actualizar stock de producto";
         cout << "\n---";
         cout << "\n 0. Salir";
         cout << "\nOpcion: ";
@@ -57,188 +72,194 @@ int main() {
 
         // ===== SOCIOS =====
         case 1: {
-            int id, edad;
-            float peso;
-            string nombre;
-            cout << "ID: ";     cin >> id;
-            cout << "Nombre: "; cin >> nombre;
-            cout << "Edad: ";   cin >> edad;
-            cout << "Peso: ";   cin >> peso;
-            Socio nuevo(id, nombre, edad, peso);
-            socioDao.insertar(nuevo);
+            string nombre, tel, email;
+            int edad; float peso, altura;
+            cin.ignore();
+            cout << "Nombre: ";   getline(cin, nombre);
+            cout << "Edad: ";     cin >> edad;
+            cout << "Peso (kg): ";cin >> peso;
+            cout << "Altura (m): ";cin >> altura;
+            cin.ignore();
+            cout << "Telefono: "; getline(cin, tel);
+            cout << "Email: ";    getline(cin, email);
+            Socio s(nombre, edad, peso, altura, tel, email);
+            socioDao.insertar(s);
             break;
         }
         case 2: {
             vector<Socio> lista = socioDao.listar();
-            if (lista.empty()) {
-                cout << "No hay socios registrados." << endl;
-            } else {
-                for (auto& s : lista) {
-                    s.mostrarInformacion();
-                    cout << "---------------------" << endl;
-                }
-            }
+            if (lista.empty()) cout << "No hay socios registrados." << endl;
+            else for (auto& s : lista) { s.mostrarInformacion(); cout << "---" << endl; }
             break;
         }
         case 3: {
-            int id;
-            cout << "ID a buscar: "; cin >> id;
+            int id; cout << "ID: "; cin >> id;
             Socio s = socioDao.buscarPorId(id);
             if (s.getId() != 0) s.mostrarInformacion();
             break;
         }
         case 4: {
-            int id;
-            cout << "ID del socio a eliminar: "; cin >> id;
+            int id; cout << "ID a eliminar: "; cin >> id;
             socioDao.eliminar(id);
             break;
         }
 
-        // ===== PAGOS =====
+        // ===== PAGOS Y FACTURAS =====
         case 5: {
-            int idSocio;
-            float monto;
-            string fecha, metodo, estado;
-            cout << "ID del socio: "; cin >> idSocio;
-            cout << "Monto: ";        cin >> monto;
+            int idSocio; float monto; string fecha, metodo;
+            cout << "ID socio: ";    cin >> idSocio;
             cin.ignore();
-            cout << "Fecha (YYYY-MM-DD): ";    getline(cin, fecha);
-            cout << "Metodo (efectivo/tarjeta): "; getline(cin, metodo);
-            cout << "Estado (pagado/pendiente/vencido): "; getline(cin, estado);
-            Pago p(idSocio, monto, fecha, metodo, estado);
+            cout << "Fecha (YYYY-MM-DD): "; getline(cin, fecha);
+            cout << "Monto: ";       cin >> monto;
+            cin.ignore();
+            cout << "Metodo (efectivo/tarjeta/transferencia): "; getline(cin, metodo);
+            Pago p(idSocio, fecha, monto, metodo);
             pagoDao.insertar(p);
             break;
         }
         case 6: {
-            int idSocio;
-            cout << "ID del socio: "; cin >> idSocio;
-            vector<Pago> pagos = pagoDao.listarPorSocio(idSocio);
-            if (pagos.empty()) {
-                cout << "No hay pagos para este socio." << endl;
-            } else {
-                for (auto& p : pagos) {
-                    p.mostrarInformacion();
-                    cout << "---------------------" << endl;
-                }
-            }
+            int id; cout << "ID socio: "; cin >> id;
+            vector<Pago> pagos = pagoDao.listarPorSocio(id);
+            if (pagos.empty()) cout << "No hay pagos para este socio." << endl;
+            else for (auto& p : pagos) { p.mostrarInformacion(); cout << "---" << endl; }
             break;
         }
         case 7: {
-            string estado;
+            int idPago; float subtotal, iva; string fecha, nro;
+            cout << "ID del pago: ";    cin >> idPago;
+            cout << "Subtotal: ";       cin >> subtotal;
+            cout << "IVA (ej: 21.0): "; cin >> iva;
             cin.ignore();
-            cout << "Estado (pagado/pendiente/vencido): "; getline(cin, estado);
-            vector<Pago> pagos = pagoDao.listarPorEstado(estado);
-            if (pagos.empty()) {
-                cout << "No hay pagos con ese estado." << endl;
-            } else {
-                for (auto& p : pagos) {
-                    p.mostrarInformacion();
-                    cout << "---------------------" << endl;
-                }
-            }
+            cout << "Fecha (YYYY-MM-DD): "; getline(cin, fecha);
+            cout << "Numero de factura: ";  getline(cin, nro);
+            float total = subtotal + (subtotal * iva / 100);
+            Factura f(idPago, fecha, subtotal, iva, total, nro);
+            facturaDao.insertar(f);
+            break;
+        }
+        case 8: {
+            string nro; cin.ignore();
+            cout << "Numero de factura: "; getline(cin, nro);
+            Factura f = facturaDao.buscarPorNumero(nro);
+            if (f.getId() != 0) f.mostrarInformacion();
             break;
         }
 
         // ===== RUTINAS =====
-        case 8: {
-            string nombre, descripcion, nivel;
-            cin.ignore();
-            cout << "Nombre: ";      getline(cin, nombre);
-            cout << "Descripcion: "; getline(cin, descripcion);
-            cout << "Nivel (principiante/intermedio/avanzado): "; getline(cin, nivel);
-            Rutina r(nombre, descripcion, nivel);
+        case 9: {
+            string nombre, objetivo; cin.ignore();
+            cout << "Nombre de la rutina: "; getline(cin, nombre);
+            cout << "Objetivo: ";             getline(cin, objetivo);
+            Rutina r(nombre, objetivo);
             rutinaDao.insertar(r);
             break;
         }
-        case 9: {
-            vector<Rutina> rutinas = rutinaDao.listar();
-            if (rutinas.empty()) {
-                cout << "No hay rutinas registradas." << endl;
-            } else {
-                for (auto& r : rutinas) {
-                    r.mostrarInformacion();
-                    cout << "---------------------" << endl;
-                }
-            }
-            break;
-        }
         case 10: {
-            int idRutina, series, reps;
-            string nombre, desc;
-            cout << "ID de la rutina: "; cin >> idRutina;
-            cin.ignore();
-            cout << "Nombre del ejercicio: "; getline(cin, nombre);
-            cout << "Series: ";              cin >> series;
-            cout << "Repeticiones: ";        cin >> reps;
-            cin.ignore();
-            cout << "Descripcion: ";         getline(cin, desc);
-            Ejercicio e(idRutina, nombre, series, reps, desc);
-            ejercicioDao.insertar(e);
+            vector<Rutina> rutinas = rutinaDao.listar();
+            if (rutinas.empty()) cout << "No hay rutinas registradas." << endl;
+            else for (auto& r : rutinas) { r.mostrarInformacion(); cout << "---" << endl; }
             break;
         }
         case 11: {
-            int idRutina;
-            cout << "ID de la rutina: "; cin >> idRutina;
-            vector<Ejercicio> ejercicios = ejercicioDao.listarPorRutina(idRutina);
-            if (ejercicios.empty()) {
-                cout << "Esta rutina no tiene ejercicios." << endl;
-            } else {
-                for (auto& e : ejercicios) {
-                    e.mostrarInformacion();
-                    cout << "---------------------" << endl;
-                }
-            }
-            break;
-        }
-        case 12: {
             int idRutina, idSocio;
-            cout << "ID de la rutina: "; cin >> idRutina;
-            cout << "ID del socio: ";    cin >> idSocio;
+            cout << "ID rutina: "; cin >> idRutina;
+            cout << "ID socio: ";  cin >> idSocio;
             rutinaDao.asignarASocio(idRutina, idSocio);
             break;
         }
 
         // ===== SEGUIMIENTO =====
-        case 13: {
-            int idSocio;
-            float peso, altura, grasa;
-            string fecha;
-            cout << "ID del socio: ";       cin >> idSocio;
-            cout << "Peso (kg): ";          cin >> peso;
-            cout << "Altura (cm): ";        cin >> altura;
-            cout << "% Grasa corporal: ";   cin >> grasa;
+        case 12: {
+            int idSocio; float peso; string fecha, obs;
+            cout << "ID socio: ";  cin >> idSocio;
+            cout << "Peso (kg): "; cin >> peso;
             cin.ignore();
-            cout << "Fecha (YYYY-MM-DD): "; getline(cin, fecha);
-            Seguimiento s(idSocio, peso, altura, grasa, fecha);
+            cout << "Fecha (YYYY-MM-DD): ";  getline(cin, fecha);
+            cout << "Observaciones: "; getline(cin, obs);
+            Seguimiento s(idSocio, fecha, peso, obs);
             seguimientoDao.insertar(s);
             break;
         }
+        case 13: {
+            int id; cout << "ID socio: "; cin >> id;
+            vector<Seguimiento> hist = seguimientoDao.listarPorSocio(id);
+            if (hist.empty()) cout << "No hay registros para este socio." << endl;
+            else for (auto& s : hist) { s.mostrarInformacion(); cout << "---" << endl; }
+            break;
+        }
+
+        // ===== ACTIVIDADES =====
         case 14: {
-            int idSocio;
-            cout << "ID del socio: "; cin >> idSocio;
-            vector<Seguimiento> historial = seguimientoDao.listarPorSocio(idSocio);
-            if (historial.empty()) {
-                cout << "No hay registros para este socio." << endl;
-            } else {
-                for (auto& s : historial) {
-                    s.mostrarInformacion();
-                    cout << "---------------------" << endl;
-                }
-            }
+            vector<Actividad> acts = actividadDao.listar();
+            if (acts.empty()) cout << "No hay actividades registradas." << endl;
+            else for (auto& a : acts) { a.mostrarInformacion(); cout << "---" << endl; }
             break;
         }
         case 15: {
-            int idSocio;
-            cout << "ID del socio: "; cin >> idSocio;
-            Seguimiento ultimo = seguimientoDao.ultimoRegistro(idSocio);
-            if (ultimo.getId() != 0) ultimo.mostrarInformacion();
+            int idSocio, idAct; string fecha;
+            cout << "ID socio: ";     cin >> idSocio;
+            cout << "ID actividad: "; cin >> idAct;
+            cin.ignore();
+            cout << "Fecha (YYYY-MM-DD): "; getline(cin, fecha);
+            InscripcionActividad ins(idSocio, idAct, fecha);
+            inscripcionDao.insertar(ins);
+            break;
+        }
+        case 16: {
+            int id; cout << "ID socio: "; cin >> id;
+            vector<InscripcionActividad> ins = inscripcionDao.listarPorSocio(id);
+            if (ins.empty()) cout << "Este socio no esta inscripto en ninguna actividad." << endl;
+            else for (auto& i : ins) { i.mostrarInformacion(); cout << "---" << endl; }
+            break;
+        }
+
+        // ===== PRODUCTOS Y PROVEEDORES =====
+        case 17: {
+            string nombre, tel, email, dir; cin.ignore();
+            cout << "Nombre: ";    getline(cin, nombre);
+            cout << "Telefono: ";  getline(cin, tel);
+            cout << "Email: ";     getline(cin, email);
+            cout << "Direccion: "; getline(cin, dir);
+            Proveedor p(nombre, tel, email, dir);
+            proveedorDao.insertar(p);
+            break;
+        }
+        case 18: {
+            int idProv, stock, stockMin; float precio; string nombre, cat;
+            cout << "ID proveedor: ";  cin >> idProv;
+            cin.ignore();
+            cout << "Nombre: ";        getline(cin, nombre);
+            cout << "Categoria: ";     getline(cin, cat);
+            cout << "Stock actual: ";  cin >> stock;
+            cout << "Stock minimo: ";  cin >> stockMin;
+            cout << "Precio: ";        cin >> precio;
+            Producto p(idProv, nombre, stock, precio, cat, stockMin);
+            productoDao.insertar(p);
+            break;
+        }
+        case 19: {
+            vector<Producto> prods = productoDao.listar();
+            if (prods.empty()) cout << "No hay productos registrados." << endl;
+            else for (auto& p : prods) { p.mostrarInformacion(); cout << "---" << endl; }
+            break;
+        }
+        case 20: {
+            vector<Producto> prods = productoDao.listarBajoStock();
+            if (prods.empty()) cout << "Todos los productos tienen stock suficiente." << endl;
+            else for (auto& p : prods) { p.mostrarInformacion(); cout << "---" << endl; }
+            break;
+        }
+        case 21: {
+            int id, nuevoStock;
+            cout << "ID producto: ";   cin >> id;
+            cout << "Nuevo stock: ";   cin >> nuevoStock;
+            productoDao.actualizarStock(id, nuevoStock);
             break;
         }
 
         case 0:
             cout << "\nSaliendo del sistema..." << endl;
             break;
-
         default:
             cout << "\nOpcion invalida." << endl;
         }

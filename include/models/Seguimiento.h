@@ -6,61 +6,48 @@
 using namespace std;
 
 // ==================== CLASE SEGUIMIENTO (Modelo) ====================
-// Historial de métricas físicas de un socio a lo largo del tiempo.
-// Cada registro es una medición en una fecha determinada.
+// Campos del SQL: id_seguimiento, id_socio, fecha_registro, peso, observaciones
 
 class Seguimiento {
 private:
     int id;
     int idSocio;
-    float peso;         // kg
-    float altura;       // cm
-    float porcentajeGrasa;
-    string fecha;       // "YYYY-MM-DD"
+    string fechaRegistro;
+    float peso;
+    string observaciones;
 
 public:
     Seguimiento() {
-        id = 0;
-        idSocio = 0;
-        peso = 0.0;
-        altura = 0.0;
-        porcentajeGrasa = 0.0;
-        fecha = "";
+        id = 0; idSocio = 0; peso = 0.0;
+        fechaRegistro = ""; observaciones = "";
     }
 
-    Seguimiento(int idSocio, float peso, float altura,
-                float porcentajeGrasa, string fecha) {
+    Seguimiento(int idSocio, string fechaRegistro, float peso, string observaciones) {
         this->id = 0;
         this->idSocio = idSocio;
+        this->fechaRegistro = fechaRegistro;
         this->peso = peso;
-        this->altura = altura;
-        this->porcentajeGrasa = porcentajeGrasa;
-        this->fecha = fecha;
+        this->observaciones = observaciones;
     }
 
-    // ---- Getters ----
-    int getId()                  { return id; }
-    int getIdSocio()             { return idSocio; }
-    float getPeso()              { return peso; }
-    float getAltura()            { return altura; }
-    float getPorcentajeGrasa()   { return porcentajeGrasa; }
-    string getFecha()            { return fecha; }
+    int getId()                { return id; }
+    int getIdSocio()           { return idSocio; }
+    string getFechaRegistro()  { return fechaRegistro; }
+    float getPeso()            { return peso; }
+    string getObservaciones()  { return observaciones; }
 
-    // ---- Setters ----
-    void setId(int i)                   { id = i; }
-    void setIdSocio(int i)              { idSocio = i; }
-    void setPeso(float p)               { peso = p; }
-    void setAltura(float a)             { altura = a; }
-    void setPorcentajeGrasa(float g)    { porcentajeGrasa = g; }
-    void setFecha(string f)             { fecha = f; }
+    void setId(int i)                  { id = i; }
+    void setIdSocio(int i)             { idSocio = i; }
+    void setFechaRegistro(string f)    { fechaRegistro = f; }
+    void setPeso(float p)              { peso = p; }
+    void setObservaciones(string o)    { observaciones = o; }
 
     void mostrarInformacion() {
-        cout << "\nSeguimiento ID: "   << id;
-        cout << "\nSocio ID: "         << idSocio;
-        cout << "\nFecha: "            << fecha;
-        cout << "\nPeso: "             << peso << " kg";
-        cout << "\nAltura: "           << altura << " cm";
-        cout << "\n% Grasa: "          << porcentajeGrasa << "%" << endl;
+        cout << "\nSeguimiento ID: "  << id;
+        cout << "\nSocio ID: "        << idSocio;
+        cout << "\nFecha: "           << fechaRegistro;
+        cout << "\nPeso: "            << peso << " kg";
+        cout << "\nObservaciones: "   << observaciones << endl;
     }
 };
 

@@ -3,218 +3,108 @@
 #include <iostream>
 using namespace std;
 
-// ==================== CREAR TABLA ====================
 void PagoDAOImpl::crearTabla() {
-    Conexion con("gimnasio.db");
-    if (!con.conectar()) return;
-
+    Conexion con("gimnasio.db"); if (!con.conectar()) return;
     string sql =
         "CREATE TABLE IF NOT EXISTS pagos ("
-        "id           INTEGER PRIMARY KEY AUTOINCREMENT,"
-        "id_socio     INTEGER NOT NULL,"
-        "monto        REAL    NOT NULL,"
-        "fecha        TEXT    NOT NULL,"
-        "metodo_pago  TEXT    NOT NULL DEFAULT 'efectivo',"
-        "estado       TEXT    NOT NULL DEFAULT 'pendiente',"
+        "id_pago     INTEGER PRIMARY KEY AUTOINCREMENT,"
+        "id_socio    INTEGER DEFAULT NULL,"
+        "fecha_pago  TEXT    DEFAULT NULL,"
+        "monto       REAL    DEFAULT NULL,"
+        "metodo_pago TEXT    DEFAULT NULL,"
         "FOREIGN KEY (id_socio) REFERENCES socios(id)"
         ");";
-
-    char* errorMsg;
-    int resultado = sqlite3_exec(con.getDB(), sql.c_str(),
-                                 nullptr, nullptr, &errorMsg);
-
-    if (resultado != SQLITE_OK) {
-        cout << "Error al crear tabla pagos: " << errorMsg << endl;
-        sqlite3_free(errorMsg);
-    } else {
-        cout << "Tabla pagos lista." << endl;
-    }
-
+    char* err;
+    if (sqlite3_exec(con.getDB(), sql.c_str(), nullptr, nullptr, &err) != SQLITE_OK) {
+        cout << "Error tabla pagos: " << err << endl; sqlite3_free(err);
+    } else { cout << "Tabla pagos lista." << endl; }
     con.cerrar();
 }
 
-// ==================== INSERTAR ====================
-void PagoDAOImpl::insertar(Pago pago) {
-    Conexion con("gimnasio.db");
-    if (!con.conectar()) return;
-
+void PagoDAOImpl::insertar(Pago p) {
+    Conexion con("gimnasio.db"); if (!con.conectar()) return;
     sqlite3_stmt* stmt;
-    string sql =
-        "INSERT INTO pagos (id_socio, monto, fecha, metodo_pago, estado) "
-        "VALUES (?, ?, ?, ?, ?);";
-
+    string sql = "INSERT INTO pagos (id_socio,fecha_pago,monto,metodo_pago) VALUES (?,?,?,?);";
     sqlite3_prepare_v2(con.getDB(), sql.c_str(), -1, &stmt, NULL);
-
-    sqlite3_bind_int(stmt,    1, pago.getIdSocio());
-    sqlite3_bind_double(stmt, 2, pago.getMonto());
-    sqlite3_bind_text(stmt,   3, pago.getFecha().c_str(),      -1, SQLITE_STATIC);
-    sqlite3_bind_text(stmt,   4, pago.getMetodoPago().c_str(), -1, SQLITE_STATIC);
-    sqlite3_bind_text(stmt,   5, pago.getEstado().c_str(),     -1, SQLITE_STATIC);
-
-    if (sqlite3_step(stmt) == SQLITE_DONE) {
-        cout << "Pago registrado correctamente." << endl;
-    } else {
-        cout << "Error al insertar pago: " << sqlite3_errmsg(con.getDB()) << endl;
-    }
-
-    sqlite3_finalize(stmt);
-    con.cerrar();
+    sqlite3_bind_int(stmt,    1, p.getIdSocio());
+    sqlite3_bind_text(stmt,   2, p.getFechaPago().c_str(),  -1, SQLITE_STATIC);
+    sqlite3_bind_double(stmt, 3, p.getMonto());
+    sqlite3_bind_text(stmt,   4, p.getMetodoPago().c_str(), -1, SQLITE_STATIC);
+    if (sqlite3_step(stmt) == SQLITE_DONE) cout << "Pago registrado correctamente." << endl;
+    else cout << "Error al insertar pago: " << sqlite3_errmsg(con.getDB()) << endl;
+    sqlite3_finalize(stmt); con.cerrar();
 }
 
-// ==================== ACTUALIZAR ====================
-void PagoDAOImpl::actualizar(Pago pago) {
-    Conexion con("gimnasio.db");
-    if (!con.conectar()) return;
-
+void PagoDAOImpl::actualizar(Pago p) {
+    Conexion con("gimnasio.db"); if (!con.conectar()) return;
     sqlite3_stmt* stmt;
-    string sql =
-        "UPDATE pagos SET id_socio=?, monto=?, fecha=?, "
-        "metodo_pago=?, estado=? WHERE id=?;";
-
+    string sql = "UPDATE pagos SET id_socio=?,fecha_pago=?,monto=?,metodo_pago=? WHERE id_pago=?;";
     sqlite3_prepare_v2(con.getDB(), sql.c_str(), -1, &stmt, NULL);
-
-    sqlite3_bind_int(stmt,    1, pago.getIdSocio());
-    sqlite3_bind_double(stmt, 2, pago.getMonto());
-    sqlite3_bind_text(stmt,   3, pago.getFecha().c_str(),      -1, SQLITE_STATIC);
-    sqlite3_bind_text(stmt,   4, pago.getMetodoPago().c_str(), -1, SQLITE_STATIC);
-    sqlite3_bind_text(stmt,   5, pago.getEstado().c_str(),     -1, SQLITE_STATIC);
-    sqlite3_bind_int(stmt,    6, pago.getId());
-
-    if (sqlite3_step(stmt) == SQLITE_DONE) {
-        cout << "Pago actualizado correctamente." << endl;
-    } else {
-        cout << "Error al actualizar pago: " << sqlite3_errmsg(con.getDB()) << endl;
-    }
-
-    sqlite3_finalize(stmt);
-    con.cerrar();
+    sqlite3_bind_int(stmt,    1, p.getIdSocio());
+    sqlite3_bind_text(stmt,   2, p.getFechaPago().c_str(),  -1, SQLITE_STATIC);
+    sqlite3_bind_double(stmt, 3, p.getMonto());
+    sqlite3_bind_text(stmt,   4, p.getMetodoPago().c_str(), -1, SQLITE_STATIC);
+    sqlite3_bind_int(stmt,    5, p.getId());
+    if (sqlite3_step(stmt) == SQLITE_DONE) cout << "Pago actualizado correctamente." << endl;
+    else cout << "Error al actualizar pago: " << sqlite3_errmsg(con.getDB()) << endl;
+    sqlite3_finalize(stmt); con.cerrar();
 }
 
-// ==================== ELIMINAR ====================
 void PagoDAOImpl::eliminar(int id) {
-    Conexion con("gimnasio.db");
-    if (!con.conectar()) return;
-
+    Conexion con("gimnasio.db"); if (!con.conectar()) return;
     sqlite3_stmt* stmt;
-    string sql = "DELETE FROM pagos WHERE id = ?;";
-
-    sqlite3_prepare_v2(con.getDB(), sql.c_str(), -1, &stmt, NULL);
+    sqlite3_prepare_v2(con.getDB(), "DELETE FROM pagos WHERE id_pago=?;", -1, &stmt, NULL);
     sqlite3_bind_int(stmt, 1, id);
-
-    if (sqlite3_step(stmt) == SQLITE_DONE) {
-        cout << "Pago eliminado correctamente." << endl;
-    } else {
-        cout << "Error al eliminar pago: " << sqlite3_errmsg(con.getDB()) << endl;
-    }
-
-    sqlite3_finalize(stmt);
-    con.cerrar();
+    if (sqlite3_step(stmt) == SQLITE_DONE) cout << "Pago eliminado correctamente." << endl;
+    else cout << "Error al eliminar pago." << endl;
+    sqlite3_finalize(stmt); con.cerrar();
 }
 
-// ==================== BUSCAR POR ID ====================
 Pago PagoDAOImpl::buscarPorId(int id) {
-    Pago pago;
-    Conexion con("gimnasio.db");
-    if (!con.conectar()) return pago;
-
+    Pago p; Conexion con("gimnasio.db"); if (!con.conectar()) return p;
     sqlite3_stmt* stmt;
-    string sql = "SELECT * FROM pagos WHERE id = ?;";
-
-    sqlite3_prepare_v2(con.getDB(), sql.c_str(), -1, &stmt, NULL);
+    sqlite3_prepare_v2(con.getDB(), "SELECT * FROM pagos WHERE id_pago=?;", -1, &stmt, NULL);
     sqlite3_bind_int(stmt, 1, id);
-
     if (sqlite3_step(stmt) == SQLITE_ROW) {
-        pago.setId(sqlite3_column_int(stmt, 0));
-        pago.setIdSocio(sqlite3_column_int(stmt, 1));
-        pago.setMonto((float)sqlite3_column_double(stmt, 2));
-        pago.setFecha((char*)sqlite3_column_text(stmt, 3));
-        pago.setMetodoPago((char*)sqlite3_column_text(stmt, 4));
-        pago.setEstado((char*)sqlite3_column_text(stmt, 5));
-    } else {
-        cout << "Pago no encontrado." << endl;
-    }
-
-    sqlite3_finalize(stmt);
-    con.cerrar();
-    return pago;
+        p.setId(sqlite3_column_int(stmt, 0));
+        p.setIdSocio(sqlite3_column_int(stmt, 1));
+        p.setFechaPago((char*)sqlite3_column_text(stmt, 2));
+        p.setMonto((float)sqlite3_column_double(stmt, 3));
+        p.setMetodoPago((char*)sqlite3_column_text(stmt, 4));
+    } else { cout << "Pago no encontrado." << endl; }
+    sqlite3_finalize(stmt); con.cerrar(); return p;
 }
 
-// ==================== LISTAR TODOS ====================
 vector<Pago> PagoDAOImpl::listar() {
-    vector<Pago> lista;
-    Conexion con("gimnasio.db");
-    if (!con.conectar()) return lista;
-
+    vector<Pago> lista; Conexion con("gimnasio.db"); if (!con.conectar()) return lista;
     sqlite3_stmt* stmt;
-    string sql = "SELECT * FROM pagos;";
-    sqlite3_prepare_v2(con.getDB(), sql.c_str(), -1, &stmt, NULL);
-
+    sqlite3_prepare_v2(con.getDB(), "SELECT * FROM pagos;", -1, &stmt, NULL);
     while (sqlite3_step(stmt) == SQLITE_ROW) {
         Pago p;
         p.setId(sqlite3_column_int(stmt, 0));
         p.setIdSocio(sqlite3_column_int(stmt, 1));
-        p.setMonto((float)sqlite3_column_double(stmt, 2));
-        p.setFecha((char*)sqlite3_column_text(stmt, 3));
+        p.setFechaPago((char*)sqlite3_column_text(stmt, 2));
+        p.setMonto((float)sqlite3_column_double(stmt, 3));
         p.setMetodoPago((char*)sqlite3_column_text(stmt, 4));
-        p.setEstado((char*)sqlite3_column_text(stmt, 5));
         lista.push_back(p);
     }
-
-    sqlite3_finalize(stmt);
-    con.cerrar();
-    return lista;
+    sqlite3_finalize(stmt); con.cerrar(); return lista;
 }
 
-// ==================== LISTAR POR SOCIO ====================
 vector<Pago> PagoDAOImpl::listarPorSocio(int idSocio) {
-    vector<Pago> lista;
-    Conexion con("gimnasio.db");
-    if (!con.conectar()) return lista;
-
+    vector<Pago> lista; Conexion con("gimnasio.db"); if (!con.conectar()) return lista;
     sqlite3_stmt* stmt;
-    string sql = "SELECT * FROM pagos WHERE id_socio = ? ORDER BY fecha DESC;";
+    string sql = "SELECT * FROM pagos WHERE id_socio=? ORDER BY fecha_pago DESC;";
     sqlite3_prepare_v2(con.getDB(), sql.c_str(), -1, &stmt, NULL);
     sqlite3_bind_int(stmt, 1, idSocio);
-
     while (sqlite3_step(stmt) == SQLITE_ROW) {
         Pago p;
         p.setId(sqlite3_column_int(stmt, 0));
         p.setIdSocio(sqlite3_column_int(stmt, 1));
-        p.setMonto((float)sqlite3_column_double(stmt, 2));
-        p.setFecha((char*)sqlite3_column_text(stmt, 3));
+        p.setFechaPago((char*)sqlite3_column_text(stmt, 2));
+        p.setMonto((float)sqlite3_column_double(stmt, 3));
         p.setMetodoPago((char*)sqlite3_column_text(stmt, 4));
-        p.setEstado((char*)sqlite3_column_text(stmt, 5));
         lista.push_back(p);
     }
-
-    sqlite3_finalize(stmt);
-    con.cerrar();
-    return lista;
-}
-
-// ==================== LISTAR POR ESTADO ====================
-vector<Pago> PagoDAOImpl::listarPorEstado(string estado) {
-    vector<Pago> lista;
-    Conexion con("gimnasio.db");
-    if (!con.conectar()) return lista;
-
-    sqlite3_stmt* stmt;
-    string sql = "SELECT * FROM pagos WHERE estado = ?;";
-    sqlite3_prepare_v2(con.getDB(), sql.c_str(), -1, &stmt, NULL);
-    sqlite3_bind_text(stmt, 1, estado.c_str(), -1, SQLITE_STATIC);
-
-    while (sqlite3_step(stmt) == SQLITE_ROW) {
-        Pago p;
-        p.setId(sqlite3_column_int(stmt, 0));
-        p.setIdSocio(sqlite3_column_int(stmt, 1));
-        p.setMonto((float)sqlite3_column_double(stmt, 2));
-        p.setFecha((char*)sqlite3_column_text(stmt, 3));
-        p.setMetodoPago((char*)sqlite3_column_text(stmt, 4));
-        p.setEstado((char*)sqlite3_column_text(stmt, 5));
-        lista.push_back(p);
-    }
-
-    sqlite3_finalize(stmt);
-    con.cerrar();
-    return lista;
+    sqlite3_finalize(stmt); con.cerrar(); return lista;
 }

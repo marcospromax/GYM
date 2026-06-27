@@ -6,63 +6,50 @@
 using namespace std;
 
 // ==================== CLASE PAGO (Modelo) ====================
-// Representa un pago realizado por un socio.
-// Se guarda el historial completo, no solo un bool.
+// Campos del SQL: id_pago, id_socio, fecha_pago, monto, metodo_pago
 
 class Pago {
 private:
     int id;
     int idSocio;
+    string fechaPago;
     float monto;
-    string fecha;           // Formato: "YYYY-MM-DD"
-    string metodoPago;      // "efectivo" | "tarjeta"
-    string estado;          // "pagado" | "pendiente" | "vencido"
+    string metodoPago;
 
 public:
-    // Constructor vacío (para recuperar de la BD)
     Pago() {
-        id = 0;
-        idSocio = 0;
-        monto = 0.0;
-        fecha = "";
-        metodoPago = "efectivo";
-        estado = "pendiente";
+        id = 0; idSocio = 0; monto = 0.0;
+        fechaPago = ""; metodoPago = "";
     }
 
-    // Constructor completo
-    Pago(int idSocio, float monto, string fecha,
-         string metodoPago, string estado) {
+    Pago(int idSocio, string fechaPago, float monto, string metodoPago) {
         this->id = 0;
         this->idSocio = idSocio;
+        this->fechaPago = fechaPago;
         this->monto = monto;
-        this->fecha = fecha;
         this->metodoPago = metodoPago;
-        this->estado = estado;
     }
 
     // ---- Getters ----
-    int getId()             { return id; }
-    int getIdSocio()        { return idSocio; }
-    float getMonto()        { return monto; }
-    string getFecha()       { return fecha; }
-    string getMetodoPago()  { return metodoPago; }
-    string getEstado()      { return estado; }
+    int getId()            { return id; }
+    int getIdSocio()       { return idSocio; }
+    string getFechaPago()  { return fechaPago; }
+    float getMonto()       { return monto; }
+    string getMetodoPago() { return metodoPago; }
 
     // ---- Setters ----
-    void setId(int i)              { id = i; }
-    void setIdSocio(int i)         { idSocio = i; }
-    void setMonto(float m)         { monto = m; }
-    void setFecha(string f)        { fecha = f; }
-    void setMetodoPago(string m)   { metodoPago = m; }
-    void setEstado(string e)       { estado = e; }
+    void setId(int i)             { id = i; }
+    void setIdSocio(int i)        { idSocio = i; }
+    void setFechaPago(string f)   { fechaPago = f; }
+    void setMonto(float m)        { monto = m; }
+    void setMetodoPago(string m)  { metodoPago = m; }
 
     void mostrarInformacion() {
-        cout << "\nPago ID: "   << id;
-        cout << "\nSocio ID: "  << idSocio;
-        cout << "\nMonto: $"    << monto;
-        cout << "\nFecha: "     << fecha;
-        cout << "\nMétodo: "    << metodoPago;
-        cout << "\nEstado: "    << estado << endl;
+        cout << "\nPago ID: "    << id;
+        cout << "\nSocio ID: "   << idSocio;
+        cout << "\nFecha: "      << fechaPago;
+        cout << "\nMonto: $"     << monto;
+        cout << "\nMetodo: "     << metodoPago << endl;
     }
 };
 

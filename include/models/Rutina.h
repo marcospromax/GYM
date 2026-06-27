@@ -6,48 +6,35 @@
 using namespace std;
 
 // ==================== CLASE RUTINA (Modelo) ====================
-// Plantilla reutilizable de entrenamiento.
-// Los ejercicios se guardan en su propia tabla (ver Ejercicio.h).
+// Campos del SQL: id_rutina, nombre_rutina, objetivo
 
 class Rutina {
 private:
     int id;
-    string nombre;
-    string descripcion;
-    string nivel;       // "principiante" | "intermedio" | "avanzado"
+    string nombreRutina;
+    string objetivo;
 
 public:
-    Rutina() {
-        id = 0;
-        nombre = "";
-        descripcion = "";
-        nivel = "principiante";
-    }
+    Rutina() { id = 0; nombreRutina = ""; objetivo = ""; }
 
-    Rutina(string nombre, string descripcion, string nivel) {
+    Rutina(string nombreRutina, string objetivo) {
         this->id = 0;
-        this->nombre = nombre;
-        this->descripcion = descripcion;
-        this->nivel = nivel;
+        this->nombreRutina = nombreRutina;
+        this->objetivo = objetivo;
     }
 
-    // ---- Getters ----
     int getId()              { return id; }
-    string getNombre()       { return nombre; }
-    string getDescripcion()  { return descripcion; }
-    string getNivel()        { return nivel; }
+    string getNombreRutina() { return nombreRutina; }
+    string getObjetivo()     { return objetivo; }
 
-    // ---- Setters ----
-    void setId(int i)              { id = i; }
-    void setNombre(string n)       { nombre = n; }
-    void setDescripcion(string d)  { descripcion = d; }
-    void setNivel(string n)        { nivel = n; }
+    void setId(int i)               { id = i; }
+    void setNombreRutina(string n)  { nombreRutina = n; }
+    void setObjetivo(string o)      { objetivo = o; }
 
     void mostrarInformacion() {
-        cout << "\nRutina ID: "    << id;
-        cout << "\nNombre: "       << nombre;
-        cout << "\nDescripción: "  << descripcion;
-        cout << "\nNivel: "        << nivel << endl;
+        cout << "\nRutina ID: " << id;
+        cout << "\nNombre: "    << nombreRutina;
+        cout << "\nObjetivo: "  << objetivo << endl;
     }
 };
 
